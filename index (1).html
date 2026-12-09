@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>body{margin:0}[hidden]{display:none!important}</style>
+<title>مراجعة برمجة تانية بكالوريا</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@600;800&family=IBM+Plex+Sans+Arabic:wght@400;600&display=swap">
+<style>
+/* layout: header, unit tabs, lesson chips, one question at a time */
+:root{--bg:#eef3f4;--card:#fff;--ink:#10242b;--mute:#566a71;--line:#cfdcdf;--accent:#0b6e75;--on:#fff;--hi:#f2b134;--ok:#1c7c46;--okbg:#e2f4e8;--no:#b3362c;--nobg:#fbe7e4;
+--head:'Alexandria',Tahoma,sans-serif;--body:'IBM Plex Sans Arabic',Tahoma,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d1a1e;--card:#142529;--ink:#e6f1f2;--mute:#9db3b8;--line:#2a4248;--accent:#4cc3c9;--on:#06191b;--hi:#f2b134;--ok:#6fd69a;--okbg:#133524;--no:#ff9a8f;--nobg:#3c1c19;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0d1a1e;--card:#142529;--ink:#e6f1f2;--mute:#9db3b8;--line:#2a4248;--accent:#4cc3c9;--on:#06191b;--hi:#f2b134;--ok:#6fd69a;--okbg:#133524;--no:#ff9a8f;--nobg:#3c1c19;color-scheme:dark}
+body{background:var(--bg);color:var(--ink);font:16px/1.8 var(--body);direction:rtl}
+main{max-width:760px;margin:auto;padding-block:24px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1{font:800 clamp(1.5rem,5vw,2.1rem)/1.5 var(--head);margin:0}
+h1 span{background:linear-gradient(transparent 62%,var(--hi) 62% 90%,transparent 90%)}
+h2{font:600 1.15rem/1.7 var(--head);margin:0}
+p{margin:0}
+header{display:grid;gap:4px;margin-bottom:20px}
+.mute{color:var(--mute);font-size:.9rem}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+button,select{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 14px;cursor:pointer}
+button:focus-visible,select:focus-visible{outline:3px solid var(--hi);outline-offset:2px}
+button[aria-pressed="true"],.main{background:var(--accent);border-color:var(--accent);color:var(--on);font-weight:600}
+select{width:100%;margin-bottom:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;display:grid;gap:14px;margin-top:8px}
+.opt{display:block;width:100%;text-align:start;padding:10px 14px}
+.opt:disabled{cursor:default;color:var(--ink);opacity:1}
+.opt.ok{background:var(--okbg);border-color:var(--ok)}
+.opt.no{background:var(--nobg);border-color:var(--no)}
+.note{border-top:1px dashed var(--line);padding-top:10px}
+.bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent)}
+.score{font:800 3rem/1.3 var(--head);color:var(--accent)}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid var(--line);padding:6px 10px;text-align:start}
+input{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 12px;width:100%;box-sizing:border-box}
+input:focus-visible{outline:3px solid var(--hi);outline-offset:2px}
+label{display:grid;gap:4px}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1><span>مراجعة البرمجة والذكاء الاصطناعي</span></h1>
+<p class="mute">تانية بكالوريا · أسئلة وتدريبات بالحلول</p>
+</header>
+<form id="login" class="card" hidden>
+<h2>تسجيل دخول الطلبة</h2>
+<label>الإيميل<input id="email" type="email" required dir="ltr" autocomplete="email"></label>
+<label>كلمة السر (6 حروف على الأقل)<input id="pass" type="password" required minlength="6" dir="ltr"></label>
+<label>اسمك (للحساب الجديد)<input id="sname" maxlength="40" autocomplete="name"></label>
+<label>فصلك (للحساب الجديد)<input id="sclass" maxlength="20"></label>
+<div class="row"><button class="main" value="in">دخول</button><button value="up">حساب جديد</button><button type="button" id="forgot">نسيت كلمة السر</button></div>
+<p id="msg" class="mute" role="alert"></p>
+</form>
+<div id="app" hidden>
+<div class="row" style="justify-content:space-between;align-items:center"><strong id="hello"></strong><button type="button" id="out">تسجيل خروج</button></div>
+<div class="row"><button type="button" id="prog">تقدمي</button><button type="button" id="teach" hidden>لوحة المدرس</button></div>
+<p id="err" class="mute" role="alert"></p>
+<div class="row" id="units" role="group" aria-label="الوحدة"></div>
+<select id="lesson" aria-label="الدرس"></select>
+<div class="row" id="modes" role="group" aria-label="نوع التدريب"></div>
+<div id="stage" aria-live="polite"></div>
+</div>
+</main>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+const U=["تكنولوجيا المعلومات","الأمن السيبراني","تطبيقات الويب","تصميم الويب والوسائط"];
+const L=[];
+// m: [question, correct, wrong, wrong, wrong, why]  t: [statement, bool, why]  e: [question, answer]
+const add=(u,id,name,m,t,e)=>L.push({u,id,name,m,t,e});
+
+add(0,"1-1","تطور تكنولوجيا المعلومات والتحول الاجتماعي",[
+["قانون مور بيتكلم عن إيه؟","تضاعف عدد الترانزستورات في الشريحة كل سنتين تقريباً","تضاعف سرعة الإنترنت كل شهر","ثبات حجم المعالجات","زيادة سعر الأجهزة كل سنة","قانون مور ملاحظة عن زيادة كثافة الترانزستورات مع الوقت."],
+["معالجة البيانات قريب من المكان اللي اتولدت فيه اسمها:","الحوسبة الطرفية (Edge)","الحوسبة السحابية","الحوسبة الكمومية","التخزين المؤقت","الحوسبة الطرفية بتقلل زمن التأخير والضغط على الشبكة."],
+["وحدة المعلومات الأساسية في الحوسبة الكمومية هي:","الكيوبت (Qubit)","البت (Bit)","البايت (Byte)","البكسل (Pixel)","الكيوبت يقدر يكون في حالة تراكب بين 0 و1."]],
+[["الحوسبة السحابية بتتيح استخدام موارد حوسبة عبر الإنترنت.",true,"زي التخزين والخوادم والبرامج حسب الحاجة."],["إنترنت الأشياء (IoT) معناه إن أجهزة الكمبيوتر بس هي اللي تتصل بالإنترنت.",false,"إنترنت الأشياء بيوصّل الأجهزة والحساسات اليومية بالشبكة."]],
+[["اذكر تأثيرين لتكنولوجيا المعلومات على المجتمع، واحد إيجابي وواحد سلبي.","إيجابي: سهولة التواصل والتعلم عن بعد. سلبي: الفجوة الرقمية أو تهديد الخصوصية."]]);
+
+add(0,"1-2","كيف يعمل الذكاء الاصطناعي",[
+["نموذج مستوحى من المخ ويتكون من عقد وأوزان وطبقات:","الشبكة العصبية الاصطناعية","قاعدة البيانات","نظام التشغيل","الجدار الناري","الشبكة العصبية بتعدّل الأوزان أثناء التدريب."],
+["التعلم من بيانات معها الإجابات الصحيحة (labels) اسمه:","التعلم تحت الإشراف","التعلم بدون إشراف","التعلم المعزز","البرمجة اليدوية","وجود الإجابات الصحيحة هو اللي بيميز التعلم تحت الإشراف."],
+["التعلم عن طريق التجربة والمكافأة والعقاب هو:","التعلم المعزز","التعلم تحت الإشراف","التجميع (Clustering)","ضغط البيانات","الوكيل بيتعلم يزود المكافأة اللي بياخدها."]],
+[["التعلم العميق نوع من تعلم الآلة بيستخدم شبكات عصبية متعددة الطبقات.",true,"كلمة العميق جاية من كثرة الطبقات."],["جودة بيانات التدريب مالهاش تأثير على دقة النموذج.",false,"البيانات الناقصة أو المنحازة بتدي نتائج ضعيفة أو غير عادلة."]],
+[["ما الفرق بين مرحلة التدريب ومرحلة الاستدلال؟","في التدريب النموذج بيتعلم من البيانات ويضبط الأوزان. في الاستدلال بيستخدم اللي اتعلمه على بيانات جديدة."]]);
+
+add(0,"1-3","الذكاء الاصطناعي في الحياة اليومية والصناعة",[
+["ترشيح الفيديوهات على المنصات مثال على:","أنظمة التوصية","التشفير","الضغط","المصادقة","النظام بيحلل سلوكك ويقترح محتوى مناسب."],
+["التنبؤ بعطل ماكينة قبل ما يحصل اسمه:","الصيانة التنبؤية","الصيانة العلاجية","اختبار A/B","النسخ الاحتياطي","بيعتمد على بيانات الحساسات من الماكينة."],
+["أي تطبيق بيعتمد أساساً على الرؤية الحاسوبية؟","التعرف على الوجه","آلة حاسبة","تحويل العملات","ترتيب الأسماء أبجدياً","الرؤية الحاسوبية بتحلل الصور والفيديو."]],
+[["المساعد الصوتي بيستخدم معالجة اللغة الطبيعية.",true,"علشان يفهم الكلام ويرد عليه."],["الذكاء الاصطناعي في الطب بيغني تماماً عن الطبيب.",false,"بيساعد في التشخيص، والقرار والمسؤولية على الطبيب."]],
+[["اذكر استخدامين للذكاء الاصطناعي في الصناعة.","فحص جودة المنتجات بالكاميرات، والصيانة التنبؤية، وكمان الروبوتات وتوقع الطلب."]]);
+
+add(0,"1-4","القضايا الأخلاقية للذكاء الاصطناعي",[
+["نتائج تمييزية غير عادلة بسبب خلل منتظم في النموذج:","التحيز الخوارزمي","الهلوسة","التشفير","الحوسبة الطرفية","غالباً سببه بيانات تدريب غير متوازنة."],
+["إن النموذج يقدم معلومة غلط بثقة اسمه:","الهلوسة","التحيز","المصادقة","التراكب","علشان كده لازم نراجع المخرجات من مصادر موثوقة."],
+["صعوبة تفسير إزاي النموذج وصل لقراره:","مشكلة الصندوق الأسود","هجوم الحرمان من الخدمة","التصيد","الفجوة الرقمية","النماذج العميقة معقدة وصعب تتبع قرارها."]],
+[["من مبادئ أخلاقيات الذكاء الاصطناعي الشفافية والمساءلة.",true,"ومعاهم العدالة وحماية الخصوصية."],["لو النظام آلي يبقى محدش مسؤول عن أخطائه.",false,"المسؤولية على البشر اللي صمموه واستخدموه."]],
+[["علل: ممكن نظام توظيف آلي يظلم فئة معينة.","لأنه اتدرب على بيانات قديمة فيها تحيز، فبيتعلمه ويكرره في قراراته."]]);
+
+add(1,"2-1","تقنيات التشفير والمصادقة",[
+["في التشفير المتماثل:","نفس المفتاح للتشفير وفك التشفير","مفتاحين مختلفين","مفيش مفاتيح","المفتاح بيتنشر للكل","زي خوارزمية AES."],
+["لو هتبعت رسالة سرية لسارة بالتشفير غير المتماثل هتشفرها بـ:","المفتاح العام لسارة","المفتاح الخاص لسارة","مفتاحك العام","كلمة مرورك","سارة لوحدها معاها المفتاح الخاص اللي يفك التشفير."],
+["أي مثال يعتبر مصادقة متعددة العوامل؟","كلمة مرور + كود على الموبايل","كلمتين مرور","اسم مستخدم + كلمة مرور","بصمة مرتين","لازم العوامل تكون من أنواع مختلفة."]],
+[["دالة التجزئة (Hashing) بتتعكس بسهولة علشان نرجع النص الأصلي.",false,"التجزئة في اتجاه واحد."],["HTTPS بيشفر البيانات بين المتصفح والخادم.",true,"باستخدام بروتوكول TLS."]],
+[["ما الفرق بين المصادقة والتفويض؟","المصادقة: التأكد من هويتك. التفويض: تحديد المسموح لك تعمله بعد التأكد."]]);
+
+add(1,"2-2","تصميم أمان الشبكات",[
+["الجهاز أو البرنامج اللي بيفلتر حركة البيانات حسب قواعد:","الجدار الناري (Firewall)","المحول (Switch)","الشاشة","المترجم","بيسمح أو يمنع الاتصال حسب القواعد."],
+["المنطقة المعزولة للخوادم المتاحة للإنترنت اسمها:","DMZ","LAN","USB","DNS","بتفصل الخوادم العامة عن الشبكة الداخلية."],
+["اتصال آمن مشفر عبر شبكة عامة:","VPN","HTML","CPU","RAM","الشبكة الافتراضية الخاصة بتعمل نفق مشفر."]],
+[["مبدأ أقل صلاحية: كل مستخدم ياخد الصلاحيات اللي يحتاجها بس.",true,"بيقلل الضرر لو الحساب اتسرق."],["طبقة حماية واحدة قوية أفضل دايماً من عدة طبقات.",false,"الدفاع متعدد الطبقات أفضل."]],
+[["ما الفرق بين IDS وIPS؟","IDS بيكتشف النشاط المشبوه وينبه. IPS بيكتشفه ويمنعه كمان."]]);
+
+add(1,"2-3","الاستجابة للحوادث وإدارة المخاطر",[
+["أول حاجة بعد اكتشاف إصابة جهاز ببرنامج فدية:","عزل الجهاز عن الشبكة","دفع الفدية","مسح كل الأجهزة","تجاهل الرسالة","العزل (الاحتواء) بيمنع الانتشار."],
+["رسالة مزيفة بتطلب بياناتك على إنها من البنك:","تصيد (Phishing)","تحديث أمني","نسخ احتياطي","تشفير","متضغطش على اللينك وتأكد من المصدر."],
+["مستوى الخطر بيتقدر غالباً بـ:","احتمال الحدوث × حجم التأثير","سعر الجهاز فقط","عدد الموظفين","سرعة الإنترنت","كده بنرتب المخاطر حسب الأولوية."]],
+[["النسخ الاحتياطي المنتظم بيساعد في التعافي بعد الهجوم.",true,"والأفضل يكون فيه نسخة منفصلة عن الشبكة."],["بعد حل الحادثة مفيش داعي نوثقها.",false,"التوثيق والدروس المستفادة بيمنعوا التكرار."]],
+[["رتب مراحل الاستجابة للحوادث.","الاستعداد، الاكتشاف والتحليل، الاحتواء، الإزالة، التعافي، ثم الدروس المستفادة."]]);
+
+add(2,"3-1","البنية العامة لتطبيقات الويب",[
+["الجزء اللي المستخدم بيشوفه ويتعامل معاه:","الواجهة الأمامية (Front-end)","الخلفية (Back-end)","قاعدة البيانات","الخادم","بيشتغل في المتصفح."],
+["اللغة المسؤولة عن تنسيق وشكل الصفحة:","CSS","HTML","SQL","HTTP","HTML للهيكل وCSS للشكل وJavaScript للتفاعل."],
+["بيانات المستخدمين بتتخزن بشكل دائم في:","قاعدة البيانات","ملف CSS","الذاكرة العشوائية","المتصفح فقط","والخادم هو اللي بيتعامل معاها."]],
+[["في نموذج العميل والخادم المتصفح بيرسل طلب والخادم بيرد باستجابة.",true,"طلب (Request) واستجابة (Response)."],["الموقع الديناميكي محتواه ثابت لكل الزوار دايماً.",false,"محتواه بيتغير حسب المستخدم أو البيانات."]],
+[["اذكر الطبقات الثلاث لتطبيق الويب.","طبقة العرض، وطبقة المنطق (التطبيق)، وطبقة البيانات."]]);
+
+add(2,"3-2","طرق اتصال تطبيقات الويب",[
+["طريقة HTTP المستخدمة غالباً لجلب البيانات:","GET","POST","DELETE","PUT","GET للقراءة وPOST لإرسال بيانات جديدة."],
+["رمز الحالة 404 معناه:","المورد غير موجود","الطلب نجح","خطأ داخلي في الخادم","غير مصرح","200 نجاح، و500 خطأ في الخادم."],
+["صيغة منتشرة لتبادل البيانات مع واجهات API:","JSON","JPEG","MP4","EXE","خفيفة وسهلة القراءة."]],
+[["AJAX بيسمح بتحديث جزء من الصفحة من غير إعادة تحميلها كلها.",true,"لأنه اتصال غير متزامن."],["API هي طريقة تخلي برنامجين يتبادلوا البيانات أو الخدمات.",true,"واجهة برمجة التطبيقات."]],
+[["ما الفرق بين GET وPOST؟","GET يطلب بيانات والمعاملات بتظهر في الرابط. POST يرسل بيانات داخل جسم الطلب."]]);
+
+add(3,"4-1","أنواع الوسائط وخصائصها",[
+["أي وسيلة اتصالها في اتجاهين؟","وسائل التواصل الاجتماعي","الراديو","الجريدة","التليفزيون التقليدي","لأن الجمهور يقدر يرد ويتفاعل."],
+["أنسب وسيلة لشرح خطوات تجربة عملية:","فيديو","تسجيل صوتي","عنوان قصير","جدول أسعار","الفيديو بيعرض الحركة والترتيب."],
+["اختيار الوسيلة المناسبة بيعتمد أساساً على:","الهدف والجمهور","لون الشعار","عمر الجهاز","اسم الملف","ابدأ بالهدف ومين هيستقبل."]],
+[["الراديو وسيلة اتصال في اتجاه واحد غالباً.",true,"المرسل بيبث والمستمع بيستقبل."],["ممكن ندمج أكتر من وسيلة في رسالة واحدة.",true,"زي نص مع صور وفيديو."]],
+[["قارن بين الجريدة والموقع الإلكتروني.","الجريدة مطبوعة وتحديثها بطيء وتفاعلها محدود. الموقع يتحدث فوراً ويدعم الوسائط المتعددة والتفاعل."]]);
+
+add(3,"4-2","تصميم المعلومات وتجربة المستخدم",[
+["المخطط الهيكلي المبدئي للصفحة اسمه:","Wireframe","Persona","Database","Firewall","بيوضح أماكن العناصر قبل التصميم النهائي."],
+["شخصية تخيلية تمثل المستخدم المستهدف:","Persona","Prototype","Pixel","Server","بتساعد نصمم لاحتياجات حقيقية."],
+["حرف P في مبادئ CRAP يعني:","التقارب (Proximity)","الأداء","البرمجة","الخصوصية","Contrast وRepetition وAlignment وProximity."]],
+[["إمكانية الوصول معناها إن ذوي الإعاقة يقدروا يستخدموا الموقع.",true,"زي النص البديل للصور."],["التصميم المتمحور حول المستخدم بيبدأ من ذوق المصمم بس.",false,"بيبدأ من احتياجات المستخدمين واختبارها."]],
+[["طبق مبدأ التباين والمحاذاة على صفحة إعلان.","التباين: لون وحجم مختلف للعنوان. المحاذاة: كل العناصر على خط واحد منظم."]]);
+
+add(3,"4-3","أساليب تقييم المواقع",[
+["نسبة الزوار اللي يخرجوا من غير أي تفاعل:","معدل الارتداد","معدل التحويل","مشاهدات الصفحة","عرض النطاق","Bounce rate."],
+["لو 200 زائر واشترى منهم 10، معدل التحويل:","5%","10%","20%","2%","10 ÷ 200 × 100 = 5%."],
+["مقارنة نسختين من صفحة على مستخدمين مختلفين:","اختبار A/B","المقابلة","التشفير","التجزئة","بنشوف أنهي نسخة تحقق الهدف أكتر."]],
+[["المقابلات مع المستخدمين تقييم نوعي.",true,"بتوضح الآراء والأسباب."],["عدد مشاهدات الصفحة بيانات نوعية.",false,"رقم، يبقى تقييم كمي."]],
+[["ما هو التقييم الاستكشافي (Heuristic)؟","خبراء بيفحصوا الواجهة بقواعد معروفة لسهولة الاستخدام ويطلعوا المشاكل."]]);
+
+add(3,"4-4","التحسين التكراري للمواقع",[
+["دورة PDCA بالترتيب:","خطط، نفذ، تحقق، تصرف","نفذ، خطط، تصرف، تحقق","تحقق، نفذ، خطط، تصرف","خطط، تحقق، نفذ، تصرف","Plan, Do, Check, Act."],
+["أول مرحلة في التفكير التصميمي:","التعاطف","النموذج الأولي","الاختبار","الأفكار","نفهم المستخدم الأول."],
+["بناء نسخة أولية بسيطة لتجربة الفكرة:","Prototype","Persona","Bounce","Hash","بنختبرها قبل التنفيذ الكامل."]],
+[["التحسين التكراري بينتهي بمجرد نشر الموقع.",false,"التقييم والتحسين مستمرين."],["نتائج الاختبار ممكن ترجعنا لمرحلة سابقة.",true,"التفكير التصميمي مش خطي."]],
+[["اذكر مراحل التفكير التصميمي.","التعاطف، تحديد المشكلة، توليد الأفكار، النموذج الأولي، الاختبار."]]);
+
+const MODES={mix:"اختيار وصح/غلط",essay:"مقالي",exam:"امتحان 20 سؤال"};
+let unit=0,lesson="all",mode="mix",qs=[],i=0,score=0,answered=null,wrong=[];
+const $=id=>document.getElementById(id);
+const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e};
+const shuffle=a=>{for(let k=a.length-1;k>0;k--){const j=Math.random()*(k+1)|0;[a[k],a[j]]=[a[j],a[k]]}return a};
+const objective=l=>[...l.m.map(m=>({q:m[0],a:m[1],o:shuffle(m.slice(1,5)),why:m[5],l})),...l.t.map(t=>({q:t[0],a:t[1]?"صح":"غلط",o:["صح","غلط"],why:t[2],l}))];
+
+function pool(){return L.filter(l=>l.u===unit&&(lesson==="all"||l.id===lesson))}
+function start(list){
+  qs=list||(mode==="exam"?shuffle(L.flatMap(objective)).slice(0,20):mode==="essay"?pool().flatMap(l=>l.e.map(e=>({q:e[0],why:e[1],l}))):shuffle(pool().flatMap(objective)));
+  i=0;score=0;answered=null;wrong=[];draw();
+}
+function chips(box,entries,cur,pick){
+  box.replaceChildren(...entries.map(([k,label])=>{const b=el("button",label);b.type="button";b.setAttribute("aria-pressed",k===cur);b.onclick=()=>pick(k);return b}));
+}
+function nav(){
+  chips($("units"),U.map((n,k)=>[k,n]),mode==="exam"?-1:unit,k=>{unit=k;lesson="all";if(mode==="exam")mode="mix";nav();start()});
+  chips($("modes"),Object.entries(MODES),mode,k=>{mode=k;nav();start()});
+  const s=$("lesson");s.hidden=mode==="exam";
+  s.replaceChildren(new Option("كل دروس الوحدة","all"),...L.filter(l=>l.u===unit).map(l=>new Option(l.id+" · "+l.name,l.id)));
+  s.value=lesson;s.onchange=()=>{lesson=s.value;start()};
+}
+function draw(){
+  const c=el("div",null,"card");$("stage").replaceChildren(c);
+  if(i>=qs.length){
+    if(mode==="exam"&&qs.length===20)saveBest(score);
+    if(mode==="essay"){c.append(el("h2","خلصت الأسئلة المقالية"))}
+    else{c.append(el("h2","نتيجتك"),el("p",score+" / "+qs.length,"score"),el("p",wrong.length?"راجع الأسئلة اللي غلطت فيها وجرب تاني.":"ممتاز، كل إجاباتك صح."))}
+    const r=el("div",null,"row");
+    const again=el("button","ابدأ من جديد","main");again.onclick=()=>start();r.append(again);
+    if(wrong.length){const w=el("button","أعد الأسئلة الغلط");w.onclick=()=>start(shuffle(wrong.slice()));r.append(w)}
+    c.append(r);return;
+  }
+  const q=qs[i];
+  const bar=el("div",null,"bar"),fill=el("i");fill.style.width=(i/qs.length*100)+"%";bar.append(fill);
+  c.append(bar,el("p","سؤال "+(i+1)+" من "+qs.length+" · درس "+q.l.id+" "+q.l.name,"mute"),el("h2",q.q));
+  if(q.o){
+    q.o.forEach(o=>{const b=el("button",o,"opt");b.dir="auto";b.style.textAlign="right";
+      if(answered!==null){b.disabled=true;if(o===q.a){b.classList.add("ok");b.textContent="✓ "+o}else if(o===answered){b.classList.add("no");b.textContent="✗ "+o}}
+      b.onclick=()=>{answered=o;if(o===q.a)score++;else wrong.push(q);record(q.l.id,o===q.a);draw()};c.append(b)});
+  }
+  if(!q.o&&answered===null){const b=el("button","اظهر الإجابة النموذجية","main");b.onclick=()=>{answered=true;draw()};c.append(el("p","اكتب إجابتك في الكشكول الأول، وبعدين قارنها.","mute"),b);return}
+  if(answered!==null){
+    c.append(el("p",(q.o?(answered===q.a?"إجابة صح. ":"إجابة غلط. "):"الإجابة النموذجية: ")+q.why,"note"));
+    const n=el("button",i+1<qs.length?"السؤال التالي":(mode==="essay"?"إنهاء":"اعرض النتيجة"),"main");
+    n.onclick=()=>{i++;answered=null;draw()};c.append(n);
+  }
+}
+// ===== Firebase =====
+const firebaseConfig={
+  apiKey:"AIzaSyCJkxa6cY4Oyzujpj1FFJfhItNlRrld-30",
+  authDomain:"omar-ebae5.firebaseapp.com",
+  projectId:"omar-ebae5",
+  appId:"1:600663031065:web:1a3d238491ea392c81d988"
+};
+let auth,db,me=null,data={},pending=null;
+const say=t=>$("msg").textContent=t;
+const fail=()=>$("err").textContent="تقدمك متحفظش. راجع الاتصال بالإنترنت.";
+const ref=()=>db.collection("students").doc(me.uid);
+const stamp=()=>firebase.firestore.FieldValue.serverTimestamp();
+
+function record(id,ok){
+  const s=(data.stats=data.stats||{}),r=(s[id]=s[id]||{t:0,c:0});r.t++;if(ok)r.c++;
+  const inc=firebase.firestore.FieldValue.increment;
+  ref().set({stats:{[id]:{t:inc(1),c:inc(ok?1:0)}},updated:stamp()},{merge:true}).catch(fail);
+}
+function saveBest(n){
+  if(n<=(data.best??-1))return;data.best=n;
+  ref().set({best:n,updated:stamp()},{merge:true}).catch(fail);
+}
+function table(head,rows){
+  const w=el("div",null,"scroll"),t=el("table");
+  [head,...rows].forEach((r,k)=>{const tr=el("tr");r.forEach(v=>tr.append(el(k?"td":"th",v)));t.append(tr)});
+  w.append(t);return w;
+}
+function panel(title,node){
+  const c=el("div",null,"card"),back=el("button","رجوع للأسئلة","main");back.onclick=draw;
+  c.append(el("h2",title),node,back);$("stage").replaceChildren(c);
+}
+const totals=d=>Object.values(d.stats||{}).reduce((a,r)=>[a[0]+r.c,a[1]+r.t],[0,0]);
+$("prog").onclick=()=>{
+  const rows=L.filter(l=>data.stats?.[l.id]).map(l=>{const r=data.stats[l.id];return[l.id+" "+l.name,r.c+" / "+r.t,Math.round(r.c/r.t*100)+"%"]});
+  const box=el("div");box.append(el("p","أحسن امتحان: "+(data.best!=null?data.best+" / 20":"لسه")),rows.length?table(["الدرس","الصح","النسبة"],rows):el("p","حل أول سؤال وهيظهر تقدمك هنا."));
+  panel("تقدمي",box);
+};
+$("teach").onclick=async()=>{
+  try{
+    const snap=await db.collection("students").get();
+    const rows=snap.docs.map(d=>d.data()).sort((a,b)=>(a.cls||"").localeCompare(b.cls||"")||(a.name||"").localeCompare(b.name||"")).map(d=>{const[c,t]=totals(d);return[d.name||"",d.cls||"",String(t),t?Math.round(c/t*100)+"%":"-",d.best!=null?d.best+"/20":"-"]});
+    panel("لوحة المدرس ("+rows.length+" طالب)",table(["الاسم","الفصل","إجابات","النسبة","أحسن امتحان"],rows));
+  }catch(e){$("err").textContent="معرفتش أحمل بيانات الطلبة."}
+};
+
+const ERR={"auth/email-already-in-use":"الإيميل ده متسجل قبل كده، دوس دخول.","auth/invalid-credential":"الإيميل أو كلمة السر غلط.","auth/invalid-email":"الإيميل مكتوب غلط.","auth/weak-password":"كلمة السر ضعيفة.","auth/network-request-failed":"مفيش اتصال بالإنترنت.","auth/too-many-requests":"محاولات كتير، استنى شوية."};
+const explain=e=>say(ERR[e.code]||"حصلت مشكلة، حاول تاني.");
+
+async function enter(user){
+  me=user;$("err").textContent="";
+  if(!user){data={};$("app").hidden=true;$("login").hidden=false;return}
+  try{
+    if(pending){await ref().set({...pending,updated:stamp()},{merge:true});pending=null}
+    data=(await ref().get()).data()||{};
+  }catch(e){data={};fail()}
+  let teacher=false;try{teacher=(await db.collection("admins").doc(user.uid).get()).exists}catch(e){}
+  $("teach").hidden=!teacher;$("login").hidden=true;$("app").hidden=false;
+  $("hello").textContent="أهلاً "+(data.name||user.email);
+  unit=0;lesson="all";mode="mix";nav();start();
+}
+
+if(firebaseConfig.apiKey.startsWith("PASTE")||!window.firebase){
+  $("login").hidden=false;say("الموقع لسه متوصلش بقاعدة البيانات.");
+  $("login").querySelectorAll("input,button").forEach(x=>x.disabled=true);
+}else{
+  firebase.initializeApp(firebaseConfig);auth=firebase.auth();db=firebase.firestore();
+  $("login").onsubmit=e=>{
+    e.preventDefault();say("");
+    const email=$("email").value.trim(),pw=$("pass").value;
+    if(e.submitter?.value==="up"){
+      const name=$("sname").value.trim();
+      if(!name){say("اكتب اسمك الأول.");return}
+      pending={name,cls:$("sclass").value.trim()};
+      auth.createUserWithEmailAndPassword(email,pw).catch(x=>{pending=null;explain(x)});
+    }else auth.signInWithEmailAndPassword(email,pw).catch(explain);
+  };
+  $("forgot").onclick=()=>{const m=$("email").value.trim();if(!m){say("اكتب إيميلك الأول.");return}auth.sendPasswordResetEmail(m).then(()=>say("لو الإيميل متسجل، هيوصلك لينك.")).catch(explain)};
+  $("out").onclick=()=>{$("login").reset();auth.signOut()};
+  auth.onAuthStateChanged(enter);
+}
+</script>
+</body>
+</html>
